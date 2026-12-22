@@ -157,3 +157,9 @@ Before wider promotion: the game shows derived NSE closing prices, World Bank Pi
 - Home card: chevrons toned down; light-mode card (white base, violet dots) driven by `--c*` tokens.
 - Theme switch on every screen, next to exit.
 - Desktop level: the left column stays put (sticky, centred in the viewport) when a row opens on the right.
+
+### v24
+- Round results are two lists: "Your picks" (what each made you, in rupees, with your return under it) and "You skipped" (price change, and what a short would have paid).
+- Every row has a small price line. A wiped-out short shows the 2x line, a dot where the price crossed it, and the rest faded.
+- Wipe-out copy names the price it hit and when ("after 1 year"), never the calendar year: the year is hidden until round 4.
+- `qa/round_results.js` checks that list in every scenario and round for the best, worst and all-short plays.

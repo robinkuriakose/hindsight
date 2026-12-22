@@ -8,7 +8,7 @@ No framework, no server: one HTML file with the data embedded. README.md has the
 2. Build: `python3 pipeline/export_game_data.py && python3 pipeline/build_dist.py`
    - If the homepage look changed, also refresh the link preview: `NODE_PATH=$(npm root -g) node pipeline/render_public_assets.js`, then rerun `build_dist.py`.
 3. Check: `NODE_PATH=$(npm root -g) node qa/all_scenarios.js` (cut-off text, 320–390px, all 18 scenarios) and
-   `NODE_PATH=$(npm root -g) node qa/overflow_matrix.js` (page overflow, 8 widths × 2 themes). Both must be clean.
+   `NODE_PATH=$(npm root -g) node qa/overflow_matrix.js` (page overflow, 8 widths × 2 themes). and `NODE_PATH=$(npm root -g) node qa/round_results.js` (round results list, every scenario and round). All must be clean.
    Look at screenshots at 390 and 1440 in dark and light before calling a visual change done.
 4. Commit `src/` and `dist/` together. Push a branch for a Vercel preview; `main` is production.
 
@@ -25,6 +25,7 @@ No framework, no server: one HTML file with the data embedded. README.md has the
 - Quality bar is Apple/Revolut: no text truncation, no layout shift, motion with intent (std .2,0,0,1 250ms; emph .3,0,0,1 450ms).
 
 ## Gotchas
+- The calendar year is hidden from players until round 4. Don't print dates on the level or round screens; say "after 1 year".
 - The page also runs as a claude.ai artifact (`build/game.html`); there it saves the share image through the `downloads` capability. On the hosted site it downloads a PNG.
 - Satoshi was tried and dropped; Satoshi has no ₹ glyph.
 - Data rebuilds (`pipeline/build_data.py`) need the raw NSE/World Bank/FRED downloads, which are not in the repo.
