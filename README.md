@@ -163,3 +163,11 @@ Before wider promotion: the game shows derived NSE closing prices, World Bank Pi
 - Every row has a small price line. A wiped-out short shows the 2x line, a dot where the price crossed it, and the rest faded.
 - Wipe-out copy names the price it hit and when ("after 1 year"), never the calendar year: the year is hidden until round 4.
 - `qa/round_results.js` checks that list in every scenario and round for the best, worst and all-short plays.
+
+### v25
+- The reveal plays the whole screen together: a live point rides the line's tip, the gap to the bank is tinted, legend and pills run live,
+  your picks draw their price lines and count their rupees in step, then settle into best to worst. A tap anywhere speeds it up.
+- Nothing gives the ending away before the line lands: the share card counts up and fills in one round at a time.
+- Price lines take the colour of what they did to you, and stretch between name and amount so both ends line up in every row.
+- "Max possible" glides the scale instead of redrawing.
+- `qa/reveal.js` watches the animation for movement, early spoilers and wrong final numbers.

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
           const at = `${s.id} L${L}`, el = document.querySelector('.res');
           el.querySelectorAll('.nt, .ds, .rv b, .rv span, .label span').forEach(e => { if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.add(`cut ${at} ${e.textContent}`); });
           el.querySelectorAll('.row').forEach(row => { const [a, c, v] = row.children, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), V = v.getBoundingClientRect(), G = row.getBoundingClientRect(); if (A.right > C.left || C.right > V.left || V.right > G.right - 12) out.add(`overlap ${at} ${row.textContent}`); });
-          if (new Set([...el.querySelectorAll('.spk')].map(e => Math.round(e.getBoundingClientRect().left))).size > 1) out.add('sparklines out of line ' + at);
+          if (new Set([...el.querySelectorAll('.spk')].map(e => { const r = e.getBoundingClientRect(); return Math.round(r.left) + '/' + Math.round(r.right); })).size > 1) out.add('sparklines out of line ' + at);
           if (document.documentElement.scrollWidth > innerWidth) out.add('page overflow ' + at);
           const wiped = [...el.querySelectorAll('.row')].filter(e => /Wiped out/.test(e.textContent)); n += wiped.length;
           wiped.forEach(e => { if (!/hit \d+(\.\d)?×/.test(e.textContent)) out.add('wipe-out without its price ' + at); });

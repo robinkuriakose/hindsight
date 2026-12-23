@@ -8,7 +8,9 @@ No framework, no server: one HTML file with the data embedded. README.md has the
 2. Build: `python3 pipeline/export_game_data.py && python3 pipeline/build_dist.py`
    - If the homepage look changed, also refresh the link preview: `NODE_PATH=$(npm root -g) node pipeline/render_public_assets.js`, then rerun `build_dist.py`.
 3. Check: `NODE_PATH=$(npm root -g) node qa/all_scenarios.js` (cut-off text, 320–390px, all 18 scenarios) and
-   `NODE_PATH=$(npm root -g) node qa/overflow_matrix.js` (page overflow, 8 widths × 2 themes). and `NODE_PATH=$(npm root -g) node qa/round_results.js` (round results list, every scenario and round). All must be clean.
+   `NODE_PATH=$(npm root -g) node qa/overflow_matrix.js` (page overflow, 8 widths × 2 themes),
+   `NODE_PATH=$(npm root -g) node qa/round_results.js` (round results list, every scenario and round) and
+   `NODE_PATH=$(npm root -g) node qa/reveal.js` (the animation itself: no movement, no spoilers). All must be clean; they can run in parallel.
    Look at screenshots at 390 and 1440 in dark and light before calling a visual change done.
 4. Commit `src/` and `dist/` together. Push a branch for a Vercel preview; `main` is production.
 
@@ -19,6 +21,7 @@ No framework, no server: one HTML file with the data embedded. README.md has the
 - Homepage tagline: Geist Regular 48/56, −2.24px tracking; subline 22/29 in #85858F. Mobile scales down.
 - Colour: dark #09090b base, violet brand (#8b74ff, CTA #6548ee), green gain / red loss, amber shorts. Light theme mirrors it.
 - Chart line is green above the bank (FD) line and red below, flipping on each crossing; the background glow follows.
+- During the reveal nothing on screen may show the final result early. Small price lines are green or red by what they did to the player.
 - Pills: "[your return] vs the bank's [bank return]", each coloured by its own sign.
 - Home card: Onyx glow, black with soft grey left-pointing chevrons and India dots (Survey of India, via DataMeet) over a violet glow; light theme has its own token set (`--c*`).
 - Copy the owner gives is a direction, not final text. Keep copy short. Push back or ask before building if something looks off.

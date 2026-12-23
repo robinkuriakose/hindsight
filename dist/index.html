@@ -141,8 +141,8 @@ body[data-mood="brand"] .aura .a, body[data-mood="gain"] .aura .g, body[data-moo
 .chip.gain { background: color-mix(in srgb, var(--gain) 16%, transparent); } .chip.loss { background: color-mix(in srgb, var(--loss) 16%, transparent); }
 .fade { transition: opacity .45s var(--emph), transform .45s var(--emph); }
 .pending .fade { opacity: 0; transform: translateY(6px); }
-.pending .after { display: none; }
-.after { animation: rise .45s var(--emph) both; }
+.pending .after { opacity: 0; visibility: hidden; transform: translateY(8px); }
+.after { transition: opacity .45s var(--emph), transform .45s var(--emph); }
 /* the next step appears with the results, not while the line is still drawing */
 .pending .dock { opacity: 0; visibility: hidden; transform: translateY(16px); pointer-events: none; }
 .dock { transition: opacity .45s var(--emph), transform .45s var(--emph), visibility .45s; }
@@ -245,15 +245,18 @@ button.nm:active { opacity: .55; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .legend i { width: 8px; height: 8px; border-radius: 50%; }
 .legend b { color: var(--t1); font-weight: 600; }
-.legend.later { opacity: 0; transition: opacity .45s var(--emph); }
-.legend.later.in { opacity: 1; }
+.legend[data-side="gain"] { --side: var(--gain); } .legend[data-side="loss"] { --side: var(--loss); } .legend i { transition: background .35s var(--std); }
 .land { transform-box: fill-box; transform-origin: center; animation: land .6s var(--emph) both; }
 .halo { transform-box: fill-box; transform-origin: center; animation: halo 1.1s var(--emph) both; }
-@keyframes land { from { transform: scale(0); } 60% { transform: scale(1.15); } to { transform: scale(1); } }
+@keyframes land { from { transform: scale(1); } 35% { transform: scale(1.7); } to { transform: scale(1); } }
 @keyframes halo { from { transform: scale(.6); opacity: .5; } to { transform: scale(3.2); opacity: 0; } }
 
 /* line colour = where the line is right now against the bank */
-.lc .you { stroke: var(--gain); transition: stroke .35s var(--std); } .lc .yd { stroke: var(--gain); transition: stroke .35s var(--std); }
+.lc .gap { fill: var(--gain); opacity: .16; transition: fill .35s var(--std); } .lc .glow { fill: var(--gain); opacity: .2; transition: fill .35s var(--std); }
+.lc[data-side="loss"] .gap, .lc[data-side="loss"] .glow { fill: var(--loss); }
+.lc .yd { transform-box: fill-box; transform-origin: center; transform: scale(0); } .lc .yd.on { transform: scale(1); }
+.lc .mx, .lc .mxd { opacity: 0; transition: opacity .45s var(--emph); } .lc.best .mx, .lc.best .mxd { opacity: 1; }
+.lc .you { stroke: var(--gain); transition: stroke .35s var(--std); } .lc .yd { stroke: var(--gain); transition: stroke .35s var(--std), transform .45s cubic-bezier(.3, 1.6, .5, 1); }
 .lc .end, .lc .gdot { fill: var(--gain); transition: fill .35s var(--std); } .lc .hl0 { stroke: var(--gain); }
 .lc[data-side="loss"] .you, .lc[data-side="loss"] .yd, .lc[data-side="loss"] .hl0 { stroke: var(--loss); }
 .lc[data-side="loss"] .end, .lc[data-side="loss"] .gdot { fill: var(--loss); }
@@ -262,19 +265,26 @@ button.nm:active { opacity: .55; }
 .verdict h2 { font-family: var(--serif); font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -0.012em; text-wrap: balance; }
 .verdict p { margin-top: 6px; color: var(--t2); }
 .res .label ~ .label { margin-top: 24px; }
-.res .row { grid-template-columns: minmax(0, 1fr) 56px 88px; height: auto; min-height: 64px; padding-top: 10px; padding-bottom: 10px; }
-.res .nm span.ds, .res .nm b .nt { white-space: normal; }
-.res .rv b { font-weight: 600; white-space: nowrap; } .res .off .rv b { font-weight: 500; }
-.spk { width: 56px; height: 30px; display: block; fill: none; overflow: visible; }
-.spk path { stroke: var(--t2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .off .spk path { stroke: var(--t3); }
-.spk .past { opacity: .4; } .spk .st { stroke: var(--hair); } .spk .lim { stroke: var(--loss); stroke-dasharray: 2 3; opacity: .7; }
-.spk .g { fill: var(--gain); } .spk .l { fill: var(--loss); } .spk .z { fill: var(--t3); }
-/* where the browser can, both lists share one set of columns sized to the longest amount, so every line sits under the last */
+.res .row { grid-template-columns: 40% minmax(40px, 1fr) minmax(var(--rv, 0px), auto); height: auto; min-height: 64px; padding-top: 10px; padding-bottom: 10px; }
+.res .nm span.ds, .res .nm b .nt { white-space: normal; } .res .rz { white-space: nowrap; }
+.res .rv { min-width: var(--rv, 0px); } .res .rv b { font-weight: 600; white-space: nowrap; } .res .off .rv b { font-weight: 500; }
+.rz { transition: opacity .35s var(--std); } .live .row:not(.out) .rz { opacity: 0; }
+.live:not(.go) * { transition: none !important; }
+.live .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--hair); } .live .row.top::before { display: none; }
+/* price lines stretch between the name and the amount, so both their ends line up from row to row */
+.spk { position: relative; display: block; height: 32px; margin: 0 6px; color: var(--gain); } .spk.l { color: var(--loss); } .off .spk { opacity: .55; }
+.spk svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; clip-path: inset(-4px var(--cut, -4px) -4px -4px); }
+.spk path { stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke .35s var(--std); }
+.spk .fl { fill: currentColor; stroke: none; opacity: .14; transition: fill .35s var(--std); } .spk .st { stroke: var(--hair); stroke-width: 1; }
+.spk .lim { stroke-width: 1; stroke-dasharray: 2 3; opacity: .8; transition: opacity .45s var(--emph); } .live .row:not(.out) .lim { opacity: 0; }
+.spk .past { stroke: var(--t3); opacity: .7; }
+.spk i { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 2px var(--s1); transition: background .35s var(--std); }
+/* where the browser can, both lists share one set of columns: names as wide as the longest, amounts as wide as the longest, prices take the rest */
 @supports (grid-template-columns: subgrid) {
-  .res { display: grid; grid-template-columns: minmax(0, 1fr) 56px auto; column-gap: 12px; } .pending .res { display: none; }
+  .res { display: grid; grid-template-columns: fit-content(46%) minmax(40px, 1fr) auto; column-gap: 12px; }
   .res > * { grid-column: 1 / -1; } .res .group { display: grid; grid-template-columns: subgrid; } .res .row { grid-column: 1 / -1; grid-template-columns: subgrid; }
 }
-.casc .row { animation: rise .45s var(--emph) both; animation-delay: calc(var(--i) * 40ms); }
+@media (max-width: 359px) { .res { grid-template-columns: fit-content(38%) minmax(28px, 1fr) auto; column-gap: 6px; } .res .row { column-gap: 6px; } .spk { margin: 0 2px; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* sheet */
@@ -358,7 +368,12 @@ button.nm:active { opacity: .55; }
 .poster .p-sub b { font-weight: 600; }
 .pgrid { display: grid; gap: 5px; }
 .pgrid div { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
-.pgrid i { aspect-ratio: 1; border-radius: 5px; }
+.pgrid i { aspect-ratio: 1; border-radius: 5px; transition: background-color .4s var(--std); }
+/* until the line lands, nothing on the result gives the ending away: the card fills in one round at a time */
+.pending .poster { --pc: transparent !important; } .pending .poster .p-sub, .pending .share-acts { visibility: hidden; }
+.pending .pgrid div:not(.on) i { background: rgb(255 255 255 / 8%); }
+.pgrid i:nth-child(n+3) { transition-delay: .03s; } .pgrid i:nth-child(n+5) { transition-delay: .07s; } .pgrid i:nth-child(n+7) { transition-delay: .11s; } .pgrid i:nth-child(n+9) { transition-delay: .15s; }
+.pending ~ .hist, .pending ~ details, .pending .hist { opacity: 0; pointer-events: none; } .hist, details.more { transition: opacity .45s var(--emph); }
 .q4 { background: #3fd58f; } .q3 { background: rgb(255 255 255 / 24%); } .q2 { background: #ff9a5c; } .q1 { background: #ff4d5e; }
 .poster .p-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: rgb(255 255 255 / 60%); }
 .poster .p-foot b { color: #f4f4f6; font-weight: 500; }
@@ -434,6 +449,7 @@ details.more.wide { margin-top: 32px; }
   .num { font-size: 52px; }
   .tag { font-size: 48px; line-height: 56px; padding-top: 0; text-wrap: wrap; }
   .hero { padding-top: 0; }
+  .res > .label:first-child { min-height: 18px; margin-bottom: 12px; }
   .tag-sub { margin-top: 18px; font-size: 22px; line-height: 29px; letter-spacing: -0.057em; }
   .split.mid > .col:first-child { position: sticky; top: 108px; height: calc(100vh - 156px); min-height: min-content; display: flex; flex-direction: column; justify-content: center; }
 }
@@ -677,10 +693,10 @@ const D10 = '0123456789'.split('').map(n => `<b>${n}</b>`).join('');
 let MOOD = 'brand', TIMERS = [], SHEET = null, LASTFOCUS = null, EXP = null;
 const isDesk = () => window.matchMedia('(min-width: 960px)').matches;
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };
-/* Reveal curve: quadratic ease-in for the first 30% of the time, then a long quintic ease-out.
-   Velocities match at the join, so it accelerates gently and settles slowly with no overshoot. */
-const REVEAL_MS = 2400, IN_T = 0.3, IN_P = 0.517;
-const reveal = t => (t <= 0 ? 0 : t >= 1 ? 1 : t < IN_T ? IN_P * (t / IN_T) ** 2 : IN_P + (1 - IN_P) * (1 - Math.pow(1 - (t - IN_T) / (1 - IN_T), 5)));
+/* Reveal curve: quadratic ease-in for the first 30% of the time, then a cubic ease-out. Velocities match at the join.
+   The last quarter of the journey gets about half the time, so the ending slows down without ever stalling. */
+const REVEAL_MS = 2600, IN_T = 0.3, IN_P = 0.391;
+const reveal = t => (t <= 0 ? 0 : t >= 1 ? 1 : t < IN_T ? IN_P * (t / IN_T) ** 2 : IN_P + (1 - IN_P) * (1 - Math.pow(1 - (t - IN_T) / (1 - IN_T), 3)));
 
 /* odometer: only for small discrete changes (stepper counts, year digits) */
 const strip = (from, to, k = 0) => `<span class="d"><span style="transform:translateY(${-from}em);--dl:${k * 40}ms"${to != null && to !== from ? ` data-t="${to}"` : ''}>${D10}</span></span>`;
@@ -758,65 +774,88 @@ function stableLegend(legendEl, states) {
   return items => items.map(([dot, label, val, col], j) => `<span>${dot ? `<i style="background:${dot}"></i>` : ''}${label ? esc(label) + ' ' : ''}<b style="min-width:${widths[j]}px${col ? ';color:' + col : ''}">${val}</b></span>`).join('');
 }
 function lineChart(el, o) {
-  const { you, bank, xl, ticks, log, markIdx, play, legendEl, heroEl, onScrub, onLand, onSide } = o;
-  const W = Math.max(280, Math.round(el.clientWidth || 340)), H = o.height || 196, g = gutOf(el), m = { l: 8, r: 8, t: 14, b: 28 }, n = you.length;
-  const vals = you.concat(bank, o.best || []).map(v => Math.max(v, 1));
-  let y;
-  if (log) { const a = Math.log(Math.min(...vals) * 0.9), b = Math.log(Math.max(...vals) * 1.1); y = v => m.t + (H - m.t - m.b) * (1 - (Math.log(Math.max(v, 1)) - a) / (b - a)); }
-  else { const mn = Math.min(...vals), mx = Math.max(...vals), pad = (mx - mn || mx * 0.1) * 0.14; y = v => m.t + (H - m.t - m.b) * (1 - (v - mn + pad) / (mx - mn + 2 * pad)); }
-  const x = i => m.l + (W - m.l - m.r) * i / (n - 1), cid = 'c' + Math.random().toString(36).slice(2, 8);
-  const gap = i => y(bank[i]) - y(you[i]), sideOf = (d, prev) => (d > 0.5 ? 'gain' : d < -0.5 ? 'loss' : prev);
-  const firstSide = (() => { for (let k = 0; k < n; k++) { const s = sideOf(gap(k), null); if (s) return s; } return 'gain'; })();
-  const finalSide = sideOf(gap(n - 1), null) || firstSide;
-  const headGap = pos => { const i = Math.min(n - 2, Math.floor(pos)), f = pos - i; return gap(i) + (gap(i + 1) - gap(i)) * f; };
-  const tx = (i, k, last) => (k === 0 ? Math.max(x(i), g) : last ? Math.min(x(i), W - g) : x(i));
-  el.innerHTML = `<svg class="lc" data-side="${play ? firstSide : finalSide}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">
-    <defs><clipPath id="${cid}"><rect class="cpr" x="0" y="0" width="${play ? 0 : W}" height="${H}"/></clipPath></defs>
-    <line x1="0" x2="${W}" y1="${y(you[0])}" y2="${y(you[0])}" stroke="var(--hair)"/>
+  const { you, bank, best, xl, ticks, log, markIdx, play, legendEl, heroEl, onScrub, onStep, onFrame, onLive, onLand, onSide } = o;
+  const g = gutOf(el), W = Math.max(280, Math.round(el.clientWidth || 340)), H = o.height || 196, m = { l: g ? 8 : 5, r: g ? 8 : 6, t: 14, b: 28 }, n = you.length;
+  const f = v => (log ? Math.log(Math.max(v, 1)) : v);
+  const domain = withBest => { const vals = you.concat(bank, withBest ? best : []).map(v => Math.max(v, 1)), mn = Math.min(...vals), mx = Math.max(...vals);
+    if (log) return [Math.log(mn * 0.9), Math.log(mx * 1.1)]; const pad = (mx - mn || mx * 0.1) * 0.14; return [mn - pad, mx + pad]; };
+  let showBest = !!(best && o.showBest && o.showBest()), [lo, hi] = domain(showBest);
+  const y = v => m.t + (H - m.t - m.b) * (1 - (f(v) - lo) / (hi - lo)), x = i => m.l + (W - m.l - m.r) * i / (n - 1), id = 'c' + Math.random().toString(36).slice(2, 8);
+  const lerp = (a, pos) => { const i = Math.min(n - 2, Math.floor(pos)); return y(a[i]) + (y(a[i + 1]) - y(a[i])) * (pos - i); };
+  const sideOf = (d, prev) => (d > 0.5 ? 'gain' : d < -0.5 ? 'loss' : prev), gapAt = pos => lerp(bank, pos) - lerp(you, pos);
+  const firstSide = (() => { for (let k = 0; k < n; k++) { const s = sideOf(gapAt(k), null); if (s) return s; } return 'gain'; })();
+  const finalSide = sideOf(gapAt(n - 1), null) || firstSide;
+  const tx = (i, k, last) => (k === 0 ? (g ? Math.max(x(i), g) : 0) : last ? (g ? Math.min(x(i), W - g) : W) : x(i));
+  el.innerHTML = `<svg class="lc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">
+    <defs><clipPath id="${id}"><rect class="cpr" x="0" y="-20" width="${W}" height="${H + 20}"/></clipPath>
+      <linearGradient id="${id}g"><stop stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}m"><rect x="0" y="-20" width="${W}" height="${H + 20}" fill="url(#${id}g)"/></mask></defs>
+    <line class="l0" x1="0" x2="${W}" stroke="var(--hair)"/>
     ${markIdx != null ? `<line x1="${x(markIdx)}" x2="${x(markIdx)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="var(--t3)" stroke-dasharray="2 4"/><text x="${x(markIdx) + 6}" y="${m.t + 4}">Game ended</text>` : ''}
-    <g clip-path="url(#${cid})"><path d="${pathOf(bank, x, y)}" fill="none" stroke="var(--t3)" stroke-width="1.5" stroke-linecap="round"/>
-      ${o.best ? `<path d="${pathOf(o.best, x, y)}" fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round"/><circle cx="${x(n - 1)}" cy="${y(o.best[n - 1])}" r="3" fill="var(--brand)"/>` : ''}
-      <path class="you" d="${pathOf(you, x, y)}" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${(o.dots || []).map(i => `<circle class="yd" cx="${x(i)}" cy="${y(you[i])}" r="3.25" fill="var(--bg)" stroke-width="2"/>`).join('')}
-      <circle cx="${x(n - 1)}" cy="${y(bank[n - 1])}" r="3" fill="var(--t3)"/></g>
-    <circle class="hl0" cx="${x(n - 1)}" cy="${y(you[n - 1])}" r="5" fill="none" stroke-width="2" opacity="0"/>
-    <circle class="end" cx="${x(n - 1)}" cy="${y(you[n - 1])}" r="5" stroke="var(--bg)" stroke-width="2" style="opacity:${play ? 0 : 1}"/>
+    <g clip-path="url(#${id})"><path class="gap" mask="url(#${id}m)"/><path class="bk" fill="none" stroke="var(--t3)" stroke-width="1.5" stroke-linecap="round"/>
+      ${best ? '<g class="mx"><path fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round"/></g>' : ''}
+      <path class="you" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+    ${best ? `<circle class="mxd" cx="${x(n - 1)}" r="3" fill="var(--brand)"/>` : ''}
+    ${(o.dots || []).map(i => `<circle class="yd" data-i="${i}" cx="${x(i)}" r="3.25" fill="var(--bg)" stroke-width="2"/>`).join('')}
+    <circle class="bh" r="3" fill="var(--t3)"/><circle class="hl0" r="5" fill="none" stroke-width="2" opacity="0"/><circle class="glow" r="11"/><circle class="end" r="5" stroke="var(--bg)" stroke-width="2"/>
     ${ticks.map((i, k) => `<text x="${tx(i, k, k === ticks.length - 1)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === ticks.length - 1 ? 'end' : 'middle'}">${esc(xl[i])}</text>`).join('')}
     <line class="guide" x1="0" x2="0" y1="${m.t - 6}" y2="${H - m.b + 2}" stroke="var(--t3)" stroke-width="1" visibility="hidden"/><circle class="gdot" r="5.5" stroke="var(--bg)" stroke-width="3" visibility="hidden"/>
     <rect class="hit" x="0" y="0" width="${W}" height="${H - m.b + 4}" fill="transparent" tabindex="0" aria-label="Scrub the chart with the arrow keys"/></svg>`;
-  const svg = el.querySelector('svg'), guide = el.querySelector('.guide'), dot = el.querySelector('.gdot'), rect = el.querySelector('.cpr'), end = el.querySelector('.end'), halo = el.querySelector('.hl0');
-  const setSide = sd => { if (svg.dataset.side !== sd) svg.dataset.side = sd; onSide && onSide(sd); };
-  setSide(play ? firstSide : finalSide);
-  const states = [null, ...you.map((_, i) => i)];
-  let leg = stableLegend(legendEl, states.map(o.items));
-  const legend = i => o.items(i == null ? null : i);
-  legendEl.innerHTML = leg(legend(null)); legendEl.classList.toggle('later', play); legendEl.classList.toggle('in', !play);
+  const q = c => el.querySelector(c), svg = q('svg'), guide = q('.guide'), dot = q('.gdot'), rect = q('.cpr'), end = q('.end'), glow = q('.glow'), halo = q('.hl0'), bh = q('.bh'), dots = [...el.querySelectorAll('.yd')];
+  const setSide = sd => { if (svg.dataset.side !== sd) svg.dataset.side = legendEl.dataset.side = sd; onSide && onSide(sd); };
+  /* the live point: it rides the tip of the line, with the bank's own point beside it */
+  const headTo = pos => { const X = x(pos), Y = lerp(you, pos); for (const c of [end, glow, halo]) { c.setAttribute('cx', X); c.setAttribute('cy', Y); } bh.setAttribute('cx', X); bh.setAttribute('cy', lerp(bank, pos)); rect.setAttribute('width', X); };
+  const place = () => {
+    const l0 = q('.l0'), yp = pathOf(you, x, y); l0.setAttribute('y1', y(you[0])); l0.setAttribute('y2', y(you[0]));
+    q('.you').setAttribute('d', yp); q('.bk').setAttribute('d', pathOf(bank, x, y));
+    q('.gap').setAttribute('d', yp + bank.map((v, i) => `L${x(n - 1 - i).toFixed(1)} ${y(bank[n - 1 - i]).toFixed(1)}`).join('') + 'Z');
+    if (best) { q('.mx path').setAttribute('d', pathOf(best, x, y)); q('.mxd').setAttribute('cy', y(best[n - 1])); }
+    dots.forEach(d => d.setAttribute('cy', y(you[+d.dataset.i])));
+  };
+  place(); svg.classList.toggle('best', showBest); setSide(play ? firstSide : finalSide); headTo(play ? 0 : n - 1);
+  const popDots = i => dots.forEach(d => { if (+d.dataset.i <= i) d.classList.add('on'); });
+  popDots(play ? 0 : n);
+  const states = [null, ...you.map((_, i) => i)], measure = () => stableLegend(legendEl, states.map(i => o.items(i)));
+  let leg = measure(), shown = play ? 0 : null;
+  const say = i => { shown = i; legendEl.innerHTML = leg(o.items(i)); }, live = pos => { legendEl.innerHTML = leg(o.items(pos, true)); onLive && onLive(pos); };
+  say(shown);
   /* the web font can land after the first measure: measure again once it has */
-  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (!legendEl.isConnected) return; leg = stableLegend(legendEl, states.map(o.items)); legendEl.innerHTML = leg(legend(null)); });
-  let busy = play;
-  bindScrub(el, n, x, W, i => { guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.setAttribute('visibility', 'visible'); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(you[i])); dot.setAttribute('visibility', 'visible'); legendEl.innerHTML = leg(legend(i)); onScrub(i); },
-    () => { guide.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); legendEl.innerHTML = leg(legend(null)); onScrub(null); }, () => busy);
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (!legendEl.isConnected) return; leg = measure(); if (!busy) say(shown); });
+  let busy = play, tween = 0;
+  bindScrub(el, n, x, W, i => { guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.setAttribute('visibility', 'visible'); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(you[i])); dot.setAttribute('visibility', 'visible'); say(i); onScrub(i); },
+    () => { guide.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); say(null); onScrub(null); }, () => busy);
+  /* "Max possible": the scale glides to make room and the dashed line fades in, instead of the chart jumping */
+  el.toggleBest = () => {
+    showBest = o.showBest(); svg.classList.toggle('best', showBest); leg = measure(); say(null);
+    const from = [lo, hi], to = domain(showBest), t0 = performance.now(), me = ++tween;
+    (function step(t) { if (me !== tween || !svg.isConnected) return; const u = REDUCED ? 1 : Math.min(1, Math.max(0, (t - t0) / 500)), e = 1 - Math.pow(1 - u, 3);
+      lo = from[0] + (to[0] - from[0]) * e; hi = from[1] + (to[1] - from[1]) * e; place(); headTo(n - 1); if (u < 1) requestAnimationFrame(step); })(t0);
+  };
   if (!play) return;
-  lockFit(heroEl, you); setNum(heroEl, you[0]);
+  lockFit(heroEl, you); setNum(heroEl, you[0]); live(0); onStep && onStep(0); onFrame && onFrame(0);
+  /* a tap anywhere plays the rest at speed, for people on their tenth game */
+  let quick = 1; const hurry = () => { quick = 7; }; app.addEventListener('pointerdown', hurry);
   /* time runs on the Reveal curve, but every crossing of the bank line slows it for a beat so the flip lands */
-  let tau = 0, last = performance.now() + 350, slowUntil = 0;
+  let tau = 0, last = performance.now() + 450, slowUntil = 0, step = 0, told = 0;
   (function tick(t) {
+    if (!svg.isConnected) return app.removeEventListener('pointerdown', hurry);
     if (t < last) return requestAnimationFrame(tick);
-    const rate = t < slowUntil ? 0.22 + 0.78 * Math.pow(1 - (slowUntil - t) / 700, 2) : 1;
-    tau = Math.min(1, tau + (t - last) / REVEAL_MS * rate); last = t;
-    const k = reveal(tau), pos = k * (n - 1);
-    rect.setAttribute('width', x(pos) + 3); setNum(heroEl, at(you, pos));
-    const sd = sideOf(headGap(pos), svg.dataset.side);
+    const rate = quick > 1 ? quick : t < slowUntil ? 0.22 + 0.78 * Math.pow(1 - (slowUntil - t) / 700, 2) : 1;
+    tau = Math.min(1, tau + (t - last) / (o.ms || REVEAL_MS) * rate); last = t;
+    const k = reveal(tau), pos = k * (n - 1), i = Math.min(n - 1, Math.floor(pos + 1e-6));
+    headTo(pos); setNum(heroEl, at(you, pos)); onFrame && onFrame(pos);
+    if (i !== step) { step = i; popDots(i); onStep && onStep(i); }
+    if (t - told > 90) { told = t; live(pos); }
+    const sd = sideOf(gapAt(pos), svg.dataset.side);
     if (sd !== svg.dataset.side) { setSide(sd); if (k > 0.02 && k < 0.98) { buzz(6); slowUntil = t + 700; } }
     if (tau < 1) return requestAnimationFrame(tick);
-    rect.setAttribute('width', W); setNum(heroEl, you[n - 1]); busy = false; setSide(finalSide);
-    end.style.opacity = 1; end.classList.add('land'); halo.setAttribute('opacity', 1); halo.classList.add('halo');
-    legendEl.classList.add('in'); buzz(12); fit(heroEl);
-    setTimeout(() => onLand && onLand(), 200);
+    app.removeEventListener('pointerdown', hurry);
+    headTo(n - 1); setNum(heroEl, you[n - 1]); live(n - 1); busy = false; setSide(finalSide);
+    end.classList.add('land'); halo.setAttribute('opacity', 1); halo.classList.add('halo'); buzz(12); fit(heroEl);
+    setTimeout(() => { if (!svg.isConnected) return; say(null); onScrub(null); onLand && onLand(); }, 260);
   })(performance.now());
 }
 /* 5,000 random plays: the bars you beat are brand-coloured; three readable ticks */
-function histSVG(finals, you, bank, W = 400, H = 136) {
+function histSVG(finals, you, bank, W = isDesk() ? 400 : 320, H = 136) {
   const base = H - 26, B = Math.round(W / 11.8), pos = finals.filter(v => v > 0);
   const lo = Math.max(1, Math.min(pos[0], you || pos[0], bank) * 0.92), hi = Math.max(pos[pos.length - 1], you, bank) * 1.06, la = Math.log(lo), lb = Math.log(hi);
   const xv = v => W * (Math.log(Math.max(v, lo)) - la) / (lb - la), counts = new Array(B).fill(0);
@@ -978,17 +1017,47 @@ function renderLevel() {
 
 /* ---------- round ---------- */
 const times = r => (r >= 10 ? Math.round(r) : r.toFixed(1)) + '×';
-/* A price path in 5 points. Grey line, end dot in the colour of your result. A wiped-out short adds the 2× line,
-   marks where the price crossed it, and fades the rest: what came after no longer mattered.
+/* A price path in 5 points, in the colour of what it did to you: green if it made you money, red if it cost you.
+   (For options you skipped, the colour is the price's own direction.) The tint fills between the price and where it started.
+   A short that was wiped out adds the 2× line, stops at the point that crossed it, and fades what came after.
    The scale never zooms in past a 50% range, so a flat price looks flat. */
+const SPH = 32;
 function spark(L, x) {
-  const W = 56, H = 30, P = 4, dead = x && x.dead > 0 ? x.dead : 0, n = L.length - 1, all = dead ? [...L, 2] : L;
+  const P = 5, dead = x && x.dead > 0 ? x.dead : 0, n = L.length - 1, all = dead ? [...L, 2] : L, at = dead || n;
   let lo = Math.min(...all), hi = Math.max(...all); const pad = Math.max(0, 0.5 - (hi - lo)) / 2; lo -= pad; hi += pad;
-  const X = i => +(P + (W - 2 * P) * i / n).toFixed(1), Y = v => +(H - P - (H - 2 * P) * (v - lo) / (hi - lo)).toFixed(1);
-  const path = (a, b) => L.slice(a, b + 1).map((v, k) => `${k ? 'L' : 'M'}${X(a + k)} ${Y(v)}`).join(''), at = dead || n;
-  const say = dead ? `Price passed double and reached ${times(L[dead])} at ${WHEN[dead - 1]}, then ended ${pct(L[n])}` : `Price ended ${pct(L[n])}`;
-  return `<svg class="spk" viewBox="0 0 ${W} ${H}" role="img" aria-label="${say}">${dead ? `<line x1="0" x2="${W}" y1="${Y(2)}" y2="${Y(2)}" class="lim"/>` : `<line x1="0" x2="${W}" y1="${Y(1)}" y2="${Y(1)}" class="st"/>`}
-    ${dead && dead < n ? `<path d="${path(dead, n)}" class="past"/>` : ''}<path d="${path(0, at)}"/><circle cx="${X(at)}" cy="${Y(L[at])}" r="2.75" class="${!x ? 'z' : x.gain >= 0 ? 'g' : 'l'}"/></svg>`;
+  const X = i => 100 * i / n, Y = v => +(SPH - P - (SPH - 2 * P) * (v - lo) / (hi - lo)).toFixed(1), y0 = Y(1);
+  const path = (a, b) => L.slice(a, b + 1).map((v, k) => `${k ? 'L' : 'M'}${X(a + k)} ${Y(v)}`).join('');
+  const say = dead ? `Price passed double and reached ${times(L[dead])} after ${WHEN[dead - 1]}, then ended ${pct(L[n])}` : `Price ended ${pct(L[n])}`;
+  const good = x ? x.gain >= 0 : L[n] >= 1;
+  return `<span class="spk ${good ? 'g' : 'l'}" role="img" aria-label="${say}" data-y="${L.map(Y).join()}" data-at="${at}"><svg viewBox="0 0 100 ${SPH}" preserveAspectRatio="none" aria-hidden="true">
+    <path class="fl" d="${path(0, at)}L${X(at)} ${y0}L0 ${y0}Z"/><path class="st" d="M0 ${y0}L100 ${y0}"/>${dead ? `<path class="lim" d="M0 ${Y(2)}L100 ${Y(2)}"/>${dead < n ? `<path class="past" d="${path(dead, n)}"/>` : ''}` : ''}<path d="${path(0, at)}"/></svg><i style="left:${X(at)}%;top:${Y(L[at])}px"></i></span>`;
+}
+/* While the round plays, your picks play with it: same order as you left them, prices drawing and rupees counting in step
+   with the big line. When it lands they settle into best to worst. Returns { frame, land }. */
+function playPicks(ul, s, rd) {
+  const T = table(s, rd.d, rd.d + 4), X = rd.value / BUNDLES, D = Object.fromEntries(roundDetail(s, rd).map(x => [x.i, x]));
+  const rows = [...ul.children].map(li => { const x = D[+li.dataset.i], sp = li.querySelector('.spk'); return { li, x, sp, L: T.L[x.i], b: li.querySelector('.rv b'), sm: li.querySelector('.rv span'), dot: sp.querySelector('i'), Y: sp.dataset.y.split(',').map(Number), at: +sp.dataset.at }; });
+  const gone = (r, pos) => r.x.dead > 0 && (pos >= r.x.dead || (pos > r.x.dead - 1 && at(r.L, pos) >= 2));
+  const worth = (r, pos) => { const inv = X * r.x.c; return !r.x.short ? inv * at(r.L, pos) : gone(r, pos) ? 0 : inv * (2 - at(r.L, pos)); };
+  /* the amount column is as wide as its longest reading from the start, so nothing shifts while the digits run */
+  const keep = rows.map(r => r.b.textContent); let w = 0;
+  rows.forEach(r => { for (let k = 0; k <= 4; k++) { r.b.textContent = sgn(worth(r, k) - X * r.x.c); w = Math.max(w, r.b.scrollWidth, r.b.getBoundingClientRect().width); } });
+  rows.forEach((r, k) => { r.b.textContent = keep[k]; });
+  ul.closest('.res').style.setProperty('--rv', Math.ceil(w) + 'px');
+  ul.classList.add('live'); const first = Math.min(...rows.map(r => r.x.i));
+  rows.forEach(r => { r.li.style.order = r.x.i; r.li.classList.toggle('top', r.x.i === first); });
+  return {
+    frame(pos) { if (pos > 0) ul.classList.add('go'); rows.forEach(r => {
+      const now = worth(r, pos), inv = X * r.x.c, out = gone(r, pos), good = now >= inv - 0.5, p = Math.min(pos, r.at);
+      r.b.textContent = sgn(good && now < inv ? 0 : now - inv); r.b.className = pos < 0.01 ? 't2' : good ? 'gain' : 'loss'; r.sm.textContent = out ? 'Wiped out' : pct(now / inv); r.sm.className = out ? 'loss' : 't2';
+      r.sp.classList.toggle('g', good); r.sp.classList.toggle('l', !good); r.sp.style.setProperty('--cut', 100 - pos * 25 + '%'); r.li.classList.toggle('out', out);
+      r.dot.style.left = p * 25 + '%'; r.dot.style.top = at(r.Y, p) + 'px'; }); },
+    land() {
+      const was = rows.map(r => r.li.getBoundingClientRect().top); ul.classList.remove('live');
+      rows.forEach((r, k) => { r.li.style.order = ''; r.li.classList.remove('top'); r.li.classList.add('out'); r.sp.style.removeProperty('--cut'); was[k] -= r.li.getBoundingClientRect().top; });
+      rows.forEach((r, k) => { if (was[k] && r.li.animate) r.li.animate([{ transform: `translateY(${was[k]}px)` }, { transform: 'none' }], { duration: 600, delay: 120, easing: 'cubic-bezier(.3, 0, 0, 1)', fill: 'backwards' }); });
+    }
+  };
 }
 function renderRound() {
   const s = sc(), rd = lastRound(), v = roundVals(s, rd), r = v[4] / v[0], d = rd.d, last = S.rounds.length === 4;
@@ -1009,11 +1078,11 @@ function renderRound() {
   }
   /* Your picks answer "what did it do to my money"; the ones you skipped answer "what did the price do".
      The small line is always the price, so a short that was wiped out on the way shows the spike that did it. */
-  const row = (i, k, ds, rv, off) => `<li class="row${off ? ' off' : ''}" style="--i:${k}"><div class="nm"><b><span class="nt">${esc(sn(s.options[i]))}</span></b><span class="ds">${ds}</span></div>${spark(T.L[i], held[i])}<div class="rv">${rv}</div></li>`;
+  const row = (i, k, ds, rv, off) => `<li class="row${off ? ' off' : ''}" data-i="${i}" style="--i:${k}"><div class="nm"><b><span class="nt">${esc(sn(s.options[i]))}</span></b><span class="ds">${ds}</span></div>${spark(T.L[i], held[i])}<div class="rv">${rv}</div></li>`;
   const moved = m => `${m >= 1 ? 'rose' : 'fell'} ${pct(m).slice(1)}`;
   const picks = gains.slice().sort((a, b) => b.gain - a.gain).map((x, k) => {
     const L = T.L[x.i], tn = x.gain >= 0 ? 'gain' : 'loss';
-    const ds = !x.short ? `Long ${x.c}` : x.dead > 0 ? `Short ${x.c} · hit ${times(L[x.dead])}` : `Short ${x.c} · ${moved(L[4])}`;
+    const ds = !x.short ? `Long ${x.c}` : x.dead > 0 ? `Short ${x.c}<span class="rz"> · hit ${times(L[x.dead])}</span>` : `Short ${x.c}<span class="rz"> · ${moved(L[4])}</span>`;
     return row(x.i, k, ds, `<b class="${tn}">${sgn(x.gain)}</b><span class="${x.dead > 0 ? 'loss' : 't2'}">${x.dead > 0 ? 'Wiped out' : pct(x.now / x.inv)}</span>`);
   }).join('');
   const skipped = order.filter(i => !held[i]).map((i, k) => {
@@ -1024,10 +1093,10 @@ function renderRound() {
   const play = S.anim && !REDUCED, shown = last ? 4 : shownDigits(rd.level + 1), was = shownDigits(rd.level);
   return `${topBar(rd.level)}<div class="split${play ? ' pending' : ''}"><div class="col">
       <section class="hero"><p class="kick">2 years later · ${play ? yearHTML(yearAt(s, d + 4), shown, was).replace('class="yr odo"', 'class="yr odo spin" id="ryear"') : yearHTML(yearAt(s, d + 4), shown)}</p>${numHTML(v[4], 'heroNum')}
-        <p class="sub fade" id="delta"><span class="pre">Over 2 years</span>${chip(r, fdGrowth(s, d, d + 4))}<span class="aft">${inr(Math.abs(v[4] - fdv))} ${v[4] >= fdv ? 'ahead of' : 'behind'} the bank</span></p></section>
+        <p class="sub" id="delta"><span class="pre">Over 2 years</span>${chip(r, fdGrowth(s, d, d + 4))}<span class="aft">${inr(Math.abs(v[4] - fdv))} ${v[4] >= fdv ? 'ahead of' : 'behind'} the bank</span></p></section>
       <section><div class="legend" id="legend"></div><div class="chart bleed" id="roundChart"></div></section>
-      <section class="verdict after"><h2>${h}</h2><p>${p}</p></section></div>
-    <div class="col"><section class="after res${play ? ' casc' : ''}"><p class="label"><span>Your picks</span><span>What you made</span></p><ul class="group">${picks}</ul>${skipped ? `<p class="label"><span>You skipped</span><span>Price change</span></p><ul class="group">${skipped}</ul>` : ''}</section>
+      <section class="verdict fade"><h2>${h}</h2><p>${p}</p></section></div>
+    <div class="col"><section class="res${play ? ' casc' : ''}"><p class="label"><span>Your picks</span><span>What you made</span></p><ul class="group${play ? '' : ' done'}" id="picks">${picks}</ul>${skipped ? `<p class="label after"><span>You skipped</span><span>Price change</span></p><ul class="group after">${skipped}</ul>` : ''}</section>
       <div class="dock"><div class="dock-in"><button class="cta" data-act="next">${last ? 'See the result' : 'Next round'}</button></div></div></div></div>`;
 }
 
@@ -1146,7 +1215,7 @@ function renderResult() {
   }).join('');
   return `${topBar(5)}<div class="split${play ? ' pending' : ''}"><div class="col">
       <section class="hero"><p class="kick">8 years later</p>${numHTML(you, 'heroNum')}
-        <p class="sub fade"><span class="pre">Over 8 years</span>${(([a, b]) => vsBank(pill(tone(you / START_CASH), a), pill(tone(R.fdEnd / START_CASH), b)))(multPair(you / START_CASH, R.fdEnd / START_CASH))}<span class="aft">From ₹1,00,000</span></p></section>
+        <p class="sub" id="delta"><span class="pre">Over 8 years</span>${(([a, b]) => vsBank(pill(tone(you / START_CASH), a), pill(tone(R.fdEnd / START_CASH), b)))(multPair(you / START_CASH, R.fdEnd / START_CASH))}<span class="aft">From ₹1,00,000</span></p></section>
       <section><div class="lgrow"><div class="legend" id="legend"></div><button class="tgl" data-act="best" aria-pressed="${S.best ? 'true' : 'false'}"><span class="sw" aria-hidden="true"></span>Max possible</button></div><div class="chart bleed" id="finalChart"></div></section>
       <section class="verdict fade"><h2>${verdictOf(you, R.fdEnd, '')[0]}</h2><p>${verdictOf(you, R.fdEnd, '')[1]}</p></section>
       <section class="fade"><div class="years" role="text" aria-label="${yearAt(s, 0)} to ${yearAt(s, RESULT_IDX)}"><span class="odo" aria-hidden="true">${odoInner(yearAt(s, 0), false)}</span><span class="arr" aria-hidden="true">→</span><span class="odo" aria-hidden="true">${odoInner(yearAt(s, RESULT_IDX), false)}</span></div>
@@ -1165,7 +1234,7 @@ function renderHold() {
   const T = table(s, 12, R.end), dead = S.rounds[3].alloc.map((a, i) => (a < 0 && T.S[i][T.n] === 0 ? i : -1)).filter(i => i >= 0);
   return `${topBar(5)}<div class="split${play ? ' pending' : ''}"><div class="col">
       <section class="hero"><p class="kick">Held to today · 11 Nov 2026</p>${numHTML(you, 'heroNum')}
-        <p class="sub fade"><span class="pre">Since ${yearAt(s, 0)}</span>${(([a, b]) => vsBank(pill(tone(you / START_CASH), a), pill(tone(R.fdEnd / START_CASH), b)))(multPair(you / START_CASH, R.fdEnd / START_CASH))}<span class="aft">${pct(you / atRes)} since the game ended in ${yearAt(s, RESULT_IDX)}</span></p>
+        <p class="sub" id="delta"><span class="pre">Since ${yearAt(s, 0)}</span>${(([a, b]) => vsBank(pill(tone(you / START_CASH), a), pill(tone(R.fdEnd / START_CASH), b)))(multPair(you / START_CASH, R.fdEnd / START_CASH))}<span class="aft">${pct(you / atRes)} since the game ended in ${yearAt(s, RESULT_IDX)}</span></p>
         ${dead.length ? `<p class="sub fade">${dead.map(i => `Your ${esc(sn(s.options[i]))} short was wiped out by ${label(s, 12 + T.L[i].findIndex((v, k) => k > 0 && v >= 2))}.`).join(' ')}</p>` : ''}</section>
       <section><div class="lgrow"><div class="legend" id="legend"></div><button class="tgl" data-act="best" aria-pressed="${S.best ? 'true' : 'false'}"><span class="sw" aria-hidden="true"></span>Max possible</button></div><div class="chart bleed" id="holdChart"></div></section>
       <section class="verdict fade"><h2>${verdictOf(you, R.fdEnd, ' by today')[0]}</h2><p>${verdictOf(you, R.fdEnd, ' by today')[1]}</p></section></div>
@@ -1191,6 +1260,11 @@ function render() {
   rollSoon(app);
   if (S.anim) { S.anim = false; save(); }
 }
+/* a line whose text changes keeps the height of its resting text, so nothing under it moves */
+function holdHeight(el, base) {
+  const go = () => { const now = el.innerHTML; el.style.minHeight = ''; el.innerHTML = base; const h = el.getBoundingClientRect().height; el.innerHTML = now; el.style.minHeight = h + 'px'; };
+  go(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(go);
+}
 function drawCharts(animate) {
   const s = sc(), play = animate && !REDUCED;
   const yr = $('cardYear');
@@ -1206,15 +1280,16 @@ function drawCharts(animate) {
   const rc = $('roundChart');
   if (rc) {
     const rd = lastRound(), v = roundVals(s, rd), bank = [0, 1, 2, 3, 4].map(k => v[0] * fdGrowth(s, rd.d, rd.d + k)), hero = $('heroNum'), delta = $('delta'), base = delta.innerHTML;
-    const holdDelta = () => { delta.style.minHeight = ''; delta.style.minHeight = delta.getBoundingClientRect().height + 'px'; };
-    holdDelta(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(holdDelta);
-    const col = `var(--${tone(v[4] / bank[4])})`;
+    holdHeight(delta, base);
+    const col = `var(--${tone(v[4] / bank[4])})`, live = play ? playPicks($('picks'), s, rd) : null;
+    const sayDelta = i => { delta.innerHTML = i == null ? base : i ? `<span class="pre">After ${WHEN[i - 1]}</span>${chip(v[i] / v[0], fdGrowth(s, rd.d, rd.d + i))}` : ''; };
     lineChart(rc, { you: v, bank, xl: STOPS, ticks: [0, 1, 2, 3, 4], dots: [0, 1, 2, 3], play, onSide: mood, legendEl: $('legend'), heroEl: hero,
       aria: `Your money at each six-month stop: ${v.map((x, i) => STOPS[i] + ' ' + inr(x)).join(', ')}. The bank: ${inr(bank[4])}.`,
-      items: i => i == null ? [[null, '', WHEN[3] + ' in'], [col, 'You', pct(v[4] / v[0]), col], ['var(--t3)', 'Bank', pct(bank[4] / bank[0])]]
-        : [[null, '', i ? WHEN[i - 1] + ' in' : 'Start'], [col, 'You', inr(v[i])], ['var(--t3)', 'Bank', inr(bank[i])]],
-      onScrub: i => { if (i == null) { setNum(hero, v[4]); delta.innerHTML = base; } else { setNum(hero, v[i]); delta.innerHTML = i ? `<span class="pre">After ${WHEN[i - 1]}</span>${chip(v[i] / v[0], fdGrowth(s, rd.d, rd.d + i))}` : 'Start'; } fit(hero); },
-      onLand: pending });
+      items: (i, run) => run ? [[null, '', `Month ${Math.round(i * 6)}`], ['var(--side)', 'You', inr(at(v, i))], ['var(--t3)', 'Bank', inr(at(bank, i))]] : i == null ? [[null, '', WHEN[3] + ' in'], [col, 'You', pct(v[4] / v[0]), col], ['var(--t3)', 'Bank', pct(bank[4] / bank[0])]]
+        : [[null, '', i ? WHEN[i - 1] + ' in' : 'Start'], ['var(--side)', 'You', inr(v[i])], ['var(--t3)', 'Bank', inr(bank[i])]],
+      onScrub: i => { setNum(hero, v[i == null ? 4 : i]); sayDelta(i); fit(hero); }, onFrame: live && live.frame,
+      onLive: pos => { delta.innerHTML = `<span class="pre">So far</span>${chip(at(v, pos) / v[0], at(bank, pos) / bank[0])}`; },
+      onLand: () => { pending(); if (live) live.land(); } });
     const ry = $('ryear'); if (ry && play) TIMERS.push(setTimeout(() => { if (ry.isConnected && ry.classList.contains('spin')) { ry.classList.remove('spin'); rollLate(ry); } }, 2000));
   }
   const fc = $('finalChart') || $('holdChart');
@@ -1226,12 +1301,16 @@ function drawFinal(fc, play) {
   {
     const mode = fc.id === 'finalChart' ? 'result' : 'hold', R = summary(s, mode), labels = R.you.map((_, k) => label(s, k)), bank = R.you.map((_, k) => START_CASH * fdGrowth(s, 0, k)), hero = $('heroNum');
     const n = R.you.length, ticks = mode === 'hold' ? [0, 16, n - 1] : [0, 4, 8, 12, 16], xl = labels.map(l => l.slice(-4)), col = `var(--${tone(R.you[n - 1] / bank[n - 1])})`;
-    const you = R.you, best = S.best ? R.best : null;
-    lineChart(fc, { you, bank, best, xl, ticks, log: true, dots: mode === 'hold' ? [0, 4, 8, 12, 16] : [0, 4, 8, 12], markIdx: mode === 'hold' ? RESULT_IDX : null, play, onSide: mood, legendEl: $('legend'), heroEl: hero, height: 210,
+    const you = R.you, delta = $('delta'), base = delta.innerHTML, card = app.querySelector('.poster .num'), cardRows = [...app.querySelectorAll('.pgrid > div')];
+    holdHeight(delta, base);
+    const sayDelta = i => { if (i == null) { delta.innerHTML = base; return; } const a = at(you, i) / START_CASH, b = at(bank, i) / START_CASH; delta.innerHTML = `<span class="pre">By ${labels[Math.floor(i + 1e-6)].slice(-4)}</span>${vsBank(pill(tone(a), mult(a)), pill(tone(b), mult(b)))}`; };
+    if (play && card) lockFit(card, you);
+    lineChart(fc, { you, bank, best: R.best, showBest: () => !!S.best, ms: mode === 'hold' ? 4000 : 3800, xl, ticks, log: true, dots: mode === 'hold' ? [0, 4, 8, 12, 16] : [0, 4, 8, 12], markIdx: mode === 'hold' ? RESULT_IDX : null, play, onSide: mood, legendEl: $('legend'), heroEl: hero, height: 210,
       aria: `You ${inr(R.you[n - 1])}, the bank ${inr(bank[n - 1])}`,
-      items: i => { const k = i == null ? n - 1 : i, [a, b] = moneyPair(R.you[k], bank[k]);
-        return [[null, '', esc(labels[k])], [col, 'You', a], ['var(--t3)', 'Bank, 6% a year', b], ...(best ? [['var(--brand)', 'Max', inrShort(best[k])]] : [])]; },
-      onScrub: i => { setNum(hero, i == null ? R.you[n - 1] : R.you[i]); fit(hero); }, onLand: pending });
+      items: (i, run) => { const k = i == null ? n - 1 : Math.floor(i + 1e-6), [a, b] = run ? [inrShort(at(you, i)), inrShort(at(bank, i))] : k ? moneyPair(R.you[k], bank[k]) : ['₹1L', '₹1L'];
+        return [[null, '', esc(labels[k])], [i == null ? col : 'var(--side)', 'You', a], ['var(--t3)', 'Bank, 6% a year', b], ...(S.best ? [['var(--brand)', 'Max', run ? '' : inrShort(R.best[k])]] : [])]; },
+      onScrub: i => { setNum(hero, i == null ? R.you[n - 1] : R.you[i]); sayDelta(i); fit(hero); }, onLive: sayDelta, onStep: i => { cardRows.forEach((d, r) => { if (i >= (r + 1) * 4) d.classList.add('on'); }); },
+      onFrame: card && (pos => setNum(card, at(you, pos))), onLand: pending });
   }
 }
 function openSheet(i) {
@@ -1274,7 +1353,7 @@ document.addEventListener('click', e => {
   if (act === 'copy') return copyShare(b);
   if (act === 'image') return shareImage(b);
   if (act === 'sqinfo') { const p = $('sqinfo'), open = p.hidden; p.hidden = !open; b.setAttribute('aria-expanded', String(open)); return; }
-  if (act === 'best') { S.best = !S.best; save(); b.setAttribute('aria-pressed', String(S.best)); const fc = $('finalChart') || $('holdChart'); if (fc) drawFinal(fc, false); return; }
+  if (act === 'best') { S.best = !S.best; save(); b.setAttribute('aria-pressed', String(S.best)); const fc = $('finalChart') || $('holdChart'); if (fc && fc.toggleBest) fc.toggleBest(); return; }
   if (act === 'story') { $('story').textContent = sc().story; b.remove(); return; }
   if (act === 'close') return closeSheet();
   if (S.screen !== 'level') return;
