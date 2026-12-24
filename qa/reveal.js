@@ -16,6 +16,7 @@ const { chromium } = require('playwright');
         const now = [box('.chart'), box('#legend'), [...document.querySelectorAll('.spk')].map(e => Math.round(e.getBoundingClientRect().left) + '/' + Math.round(e.getBoundingClientRect().width)).sort().join(' ')];
         if (!base) base = now; else now.forEach((v, i) => { if (v !== base[i]) out.add(`moved: ${['chart', 'legend', 'price lines'][i]} ${base[i].slice(0, 40)} -> ${v.slice(0, 40)}`); });
         if (document.documentElement.scrollWidth > innerWidth) out.add('page overflow');
+        if (document.querySelectorAll('.top').length > 1) out.add('something else is styled as the top bar');
         if (live && x < W * 0.9) { document.querySelectorAll('.after, .verdict, .dock, .hist, .p-sub, details.more, .share-acts').forEach(e => { if (see(e)) out.add('shown early: ' + e.className); });
           document.querySelectorAll('.num').forEach(e => { if (e.textContent.replace(/\D/g, '') === fin.replace(/\D/g, '')) out.add('final amount shown early'); }); }
         if (!live && !landed) landed = performance.now() - t0;

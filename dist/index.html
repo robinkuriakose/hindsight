@@ -270,7 +270,7 @@ button.nm:active { opacity: .55; }
 .res .rv { min-width: var(--rv, 0px); } .res .rv b { font-weight: 600; white-space: nowrap; } .res .off .rv b { font-weight: 500; }
 .rz { transition: opacity .35s var(--std); } .live .row:not(.out) .rz { opacity: 0; }
 .live:not(.go) * { transition: none !important; }
-.live .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--hair); } .live .row.top::before { display: none; }
+.live .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--hair); } .live .row.lead::before { display: none; }
 /* price lines stretch between the name and the amount, so both their ends line up from row to row */
 .spk { position: relative; display: block; height: 32px; margin: 0 6px; color: var(--gain); } .spk.l { color: var(--loss); } .off .spk { opacity: .55; }
 .spk svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; clip-path: inset(-4px var(--cut, -4px) -4px -4px); }
@@ -1045,7 +1045,7 @@ function playPicks(ul, s, rd) {
   rows.forEach((r, k) => { r.b.textContent = keep[k]; });
   ul.closest('.res').style.setProperty('--rv', Math.ceil(w) + 'px');
   ul.classList.add('live'); const first = Math.min(...rows.map(r => r.x.i));
-  rows.forEach(r => { r.li.style.order = r.x.i; r.li.classList.toggle('top', r.x.i === first); });
+  rows.forEach(r => { r.li.style.order = r.x.i; r.li.classList.toggle('lead', r.x.i === first); });
   return {
     frame(pos) { if (pos > 0) ul.classList.add('go'); rows.forEach(r => {
       const now = worth(r, pos), inv = X * r.x.c, out = gone(r, pos), good = now >= inv - 0.5, p = Math.min(pos, r.at);
@@ -1054,7 +1054,7 @@ function playPicks(ul, s, rd) {
       r.dot.style.left = p * 25 + '%'; r.dot.style.top = at(r.Y, p) + 'px'; }); },
     land() {
       const was = rows.map(r => r.li.getBoundingClientRect().top); ul.classList.remove('live');
-      rows.forEach((r, k) => { r.li.style.order = ''; r.li.classList.remove('top'); r.li.classList.add('out'); r.sp.style.removeProperty('--cut'); was[k] -= r.li.getBoundingClientRect().top; });
+      rows.forEach((r, k) => { r.li.style.order = ''; r.li.classList.remove('lead'); r.li.classList.add('out'); r.sp.style.removeProperty('--cut'); was[k] -= r.li.getBoundingClientRect().top; });
       rows.forEach((r, k) => { if (was[k] && r.li.animate) r.li.animate([{ transform: `translateY(${was[k]}px)` }, { transform: 'none' }], { duration: 600, delay: 120, easing: 'cubic-bezier(.3, 0, 0, 1)', fill: 'backwards' }); });
     }
   };
